@@ -2236,34 +2236,6 @@ window.ENTRIES = [
   "url": "https://arxiv.org/abs/2611.37608"
 },
 
-{
-  "id": "sepm-task-graph-procedural-memory",
-  "cat": "理论",
-  "title": "SEPM：把协作依赖图放进共享记忆，为什么纯文本写清前提还不够？",
-  "title_en": "SEPM: Self-Evolving Procedural Memory Grounded in Task Graphs for Multi-Agent Collaboration",
-  "org": "Yi Liu、Junwei Zhao、Li Sun、Jiansong Zhang、Sen Su（北京邮电大学 / 中国电信）",
-  "date": "2026-10",
-  "added": "2026-12-01",
-  "signal": 4,
-  "tags": [
-    "程序性记忆",
-    "多智能体",
-    "任务依赖"
-  ],
-  "abstract": "单智能体经验不能直接搬给团队，因为跨角色前提常在协作中被遗漏；用同一张任务依赖图同时约束在线对齐与经验演进，显著优于等价的纯文本记忆。",
-  "body": [
-    "许多多智能体系统只是把单智能体的技能或工作流分发给各角色，却没有记录“谁的哪一步必须等待另一个角色完成哪项验证”。执行中一旦有人修改计划或跳过交接检查，后续步骤就会在前提未满足时继续运行。SEPM 将任务依赖有向无环图同时用作共享黑板的在线协作结构与跨任务程序性记忆载体，把可复用经验与前置条件绑定在一起。",
-    "在执行阶段，系统持续对比成员与主目标、局部计划及状态证据之间的分歧，发现冲突时沿依赖边把修正传播给受影响节点；任务结束后，只有经证据核实和复现试验证明净收益非负的流程与修改才能升级进入活跃记忆库，失败经历则以条件警告形式保留。在 ALFWorld、WebArena 与 OfficeBench 上，SEPM 在 AutoGen 与 DyLAN 两种框架下均取得最高任务得分，其中 ALFWorld 在 AutoGen 下的总词元消耗还低于 Generative Agents 与 G-Memory。",
-    "最有分辨度的实验来自两组对照。第一组在保留全部内容、检索规则与上下文预算的前提下，仅把显式依赖图换成纯文本前提说明，AutoGen 下的任务分便在 ALFWorld 下降 17.16 个百分点、WebArena 下降 8.13、OfficeBench 下降 12.34：把前提写进文字里，不等于系统能在纠偏时准确追踪它。第二组拆解组件贡献时发现，OfficeBench 单靠复用的流程记忆只比纯黑板高 0.33 个百分点，叠加分歧对齐后才提升到 9.34 个百分点，说明跨应用任务若不先对齐运行状态，记住流程也难以兑现收益。"
-  ],
-  "highlights": [
-    "把前提写进文字里，不等于系统能在纠偏时准确追踪它",
-    "跨应用任务若不先对齐运行状态，记住流程也难以兑现收益"
-  ],
-  "limits": "预印本实验基于模拟环境，主对比中每个条件仅以固定随机种子运行一次，且规划、执行、记忆管理与目标一致性打分共用 gpt-5-mini；有向无环图表示也尚未覆盖高度循环的开放协作。",
-  "url": "https://arxiv.org/abs/2610.14515"
-},
-
 /* INSERT-MARKER：新增条目追加在此行之前 */
 ];
 
@@ -2271,7 +2243,6 @@ window.ENTRIES = [
 window.LATEST_BATCH = {
   "id": "2026-12-01-定时收录-090036",
   "ids": [
-    "math-discovery-bidirectional-counterexample-reasoning",
-    "sepm-task-graph-procedural-memory"
+    "math-discovery-bidirectional-counterexample-reasoning"
   ]
 };
