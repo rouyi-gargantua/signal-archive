@@ -2207,14 +2207,71 @@ window.ENTRIES = [
   "url": "https://arxiv.org/abs/2609.27334"
 },
 
+{
+  "id": "math-discovery-bidirectional-counterexample-reasoning",
+  "cat": "理论",
+  "title": "像数学家一样选题：反例与逆向推理如何防止推理链过拟合？",
+  "title_en": "Thinking Like a Mathematician: Counterexample-Guided Bidirectional Reasoning for Mathematical Discovery",
+  "org": "Weitao Huang、Renzhen Wang、Yichen Wu、Deyu Meng（西安交通大学 / 哈佛大学）",
+  "date": "2026-11",
+  "added": "2026-12-01",
+  "signal": 4,
+  "tags": [
+    "研究判断",
+    "反例检索",
+    "多角色推理"
+  ],
+  "abstract": "证明每一步都正确，研究仍可能偏离原题；将正向推进、目标倒推与反例证伪拆开运行，才能迫使智能体在受阻时改问更有价值的问题。",
+  "body": [
+    "当前数学智能体常陷入一种验证器看不见的失败：每当某一步证不下去，系统就不断追加前置条件来修补原路线。作者把这种现象称为“推理链过拟合”——每一轮产出的结论都能通过检查，整体却越来越偏离原定理真正需要的条件。验证器只能判断一步推论是否合法，不能判断这条问题值不值得继续追问。",
+    "受数学家研究习惯启发，工作流将内层探索拆成三个独立会话并行推进：正向推演从已知条件出发，逆向侦察从目标倒推足以成立的替代命题，对抗侦察则在未看证明前直接构造反例攻击中间引理。外层协调者依据独立验证器核对过的反例与简化结果改写子目标，并把每次改题的原因和依赖存入共享事实图。",
+    "在 Yukich 随机传输极限问题中，对抗侦察构造出线性边界反例，证明试图用统一补丁周期化所有函数的思路必然破坏斜率上界；同时逆向侦察指出定理只依赖平均最优分数的首项系数，使正向推演得以改用函数对半差消去共同边界特征，最终完成几乎必然极限证明并经 Lean 核验关键结论。团队还证明了 Le Gall 圆填充猜想与 Grad 等离子体自由边界体积正测度猜想，并在十项 Erdős 问题中产出替代证明、推广或新猜想。",
+    "更有启发的是失败案例对比：面对同一障碍，缺少三模态分工的基线系统 Danus 只证明了带额外假设的条件定理，未能解决 Le Gall 和 Grad 原题。作者提出以“共同受阻点出发、固定预算与停止规则”来评估研究判断力：完成证明展示智能体的执行能力，而受阻后选择改问什么问题，才是研究能力的分水岭。"
+  ],
+  "highlights": [
+    "验证器只能判断一步推论是否合法，不能判断这条问题值不值得继续追问",
+    "受阻后选择改问什么问题"
+  ],
+  "limits": "预印本中 Le Gall 与 Grad 上和 Danus 的比较是在不同运行条件下进行的，并非同模型同预算的严格对照；仅部分关键结论（如 Yukich 与 Erdős 395）提供了 Lean 形式化核验。",
+  "url": "https://arxiv.org/abs/2611.37608"
+},
+
+{
+  "id": "sepm-task-graph-procedural-memory",
+  "cat": "理论",
+  "title": "SEPM：把协作依赖图放进共享记忆，为什么纯文本写清前提还不够？",
+  "title_en": "SEPM: Self-Evolving Procedural Memory Grounded in Task Graphs for Multi-Agent Collaboration",
+  "org": "Yi Liu、Junwei Zhao、Li Sun、Jiansong Zhang、Sen Su（北京邮电大学 / 中国电信）",
+  "date": "2026-10",
+  "added": "2026-12-01",
+  "signal": 4,
+  "tags": [
+    "程序性记忆",
+    "多智能体",
+    "任务依赖"
+  ],
+  "abstract": "单智能体经验不能直接搬给团队，因为跨角色前提常在协作中被遗漏；用同一张任务依赖图同时约束在线对齐与经验演进，显著优于等价的纯文本记忆。",
+  "body": [
+    "许多多智能体系统只是把单智能体的技能或工作流分发给各角色，却没有记录“谁的哪一步必须等待另一个角色完成哪项验证”。执行中一旦有人修改计划或跳过交接检查，后续步骤就会在前提未满足时继续运行。SEPM 将任务依赖有向无环图同时用作共享黑板的在线协作结构与跨任务程序性记忆载体，把可复用经验与前置条件绑定在一起。",
+    "在执行阶段，系统持续对比成员与主目标、局部计划及状态证据之间的分歧，发现冲突时沿依赖边把修正传播给受影响节点；任务结束后，只有经证据核实和复现试验证明净收益非负的流程与修改才能升级进入活跃记忆库，失败经历则以条件警告形式保留。在 ALFWorld、WebArena 与 OfficeBench 上，SEPM 在 AutoGen 与 DyLAN 两种框架下均取得最高任务得分，其中 ALFWorld 在 AutoGen 下的总词元消耗还低于 Generative Agents 与 G-Memory。",
+    "最有分辨度的实验来自两组对照。第一组在保留全部内容、检索规则与上下文预算的前提下，仅把显式依赖图换成纯文本前提说明，AutoGen 下的任务分便在 ALFWorld 下降 17.16 个百分点、WebArena 下降 8.13、OfficeBench 下降 12.34：把前提写进文字里，不等于系统能在纠偏时准确追踪它。第二组拆解组件贡献时发现，OfficeBench 单靠复用的流程记忆只比纯黑板高 0.33 个百分点，叠加分歧对齐后才提升到 9.34 个百分点，说明跨应用任务若不先对齐运行状态，记住流程也难以兑现收益。"
+  ],
+  "highlights": [
+    "把前提写进文字里，不等于系统能在纠偏时准确追踪它",
+    "跨应用任务若不先对齐运行状态，记住流程也难以兑现收益"
+  ],
+  "limits": "预印本实验基于模拟环境，主对比中每个条件仅以固定随机种子运行一次，且规划、执行、记忆管理与目标一致性打分共用 gpt-5-mini；有向无环图表示也尚未覆盖高度循环的开放协作。",
+  "url": "https://arxiv.org/abs/2610.14515"
+},
+
 /* INSERT-MARKER：新增条目追加在此行之前 */
 ];
 
 // 最近一次新增批次：仅非空新增批次替换；零新增及编辑批次保留。
 window.LATEST_BATCH = {
-  "id": "2026-11-27-定时收录-090038",
+  "id": "2026-12-01-定时收录-090036",
   "ids": [
-    "multi-user-agents-worse-together",
-    "jitmem-read-time-memory-curation"
+    "math-discovery-bidirectional-counterexample-reasoning",
+    "sepm-task-graph-procedural-memory"
   ]
 };
