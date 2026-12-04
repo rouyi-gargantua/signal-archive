@@ -139,9 +139,21 @@
   .card.open{border-color:var(--signal);}
 
   .body-block{margin-top:18px;}
+  .body-block .body-subhead{
+    margin:18px 0 6px;
+    padding-left:8px;
+    border-left:2.5px solid var(--signal);
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.04em;
+    color:var(--ink);
+    line-height:1.4;
+  }
+  .body-block .body-subhead:first-child{margin-top:0;}
+  .body-block .body-subhead + p{margin-top:0;}
   .body-block p{font-size:14.5px;color:var(--ink);line-height:1.85;}
   .body-block p + p{margin-top:16px;}
-  .body-block strong{font-weight:700;color:var(--ink);background:linear-gradient(transparent 68%,rgba(221,80,31,.15) 68%);}
+  .body-block strong{font-weight:700;color:var(--ink);background:linear-gradient(transparent 62%,rgba(221,80,31,.16) 62%);border-bottom:1.5px solid rgba(212,72,15,.55);padding-bottom:1px;}
   .related-sources{display:flex;flex-wrap:wrap;gap:0 18px;}
   .body-block .reading-limit{color:var(--ink-soft);font-size:13px;border-left:2px solid var(--line);padding-left:12px;}
 
@@ -400,7 +412,7 @@ function render(){
         <div class="card-body" id="body-${escapeHTML(encodeURIComponent(e.id))}" hidden>
           <div class="wave"></div>
           <div class="body-block">
-            ${e.body.map(p=>`<p>${highlightedText(p, e.highlights || [])}</p>`).join('')}
+            ${e.body.map(p=>renderBodyParagraph(p, e.highlights || [])).join('')}
             ${e.limits ? `<p class="reading-limit">${escapeHTML(e.limits)}</p>` : ''}
           </div>
           ${e.related_sources?.length ? `<div class="related-sources">${e.related_sources.map(s=>sourceLink(s.url,s.label)).join('')}</div>` : ''}
@@ -415,6 +427,18 @@ function render(){
   wrap.querySelectorAll('.card-toggle').forEach(button=>{
     button.addEventListener('click', ()=>toggle(button));
   });
+}
+
+function renderBodyParagraph(p, highlights){
+  const idx = p.indexOf('\n');
+  if (idx > 0 && idx <= 20) {
+    const head = p.slice(0, idx).trim();
+    const rest = p.slice(idx + 1).trim();
+    if (head && rest) {
+      return `<h4 class="body-subhead">${escapeHTML(head)}</h4><p>${highlightedText(rest, highlights)}</p>`;
+    }
+  }
+  return `<p>${highlightedText(p, highlights)}</p>`;
 }
 
 function toggle(button){
