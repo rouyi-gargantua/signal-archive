@@ -5,11 +5,12 @@ function escapeHTML(value){
   return String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function sourceLink(value, label="阅读原文"){
+function sourceLink(value, label="阅读原文", title=""){
   try{
     const url = new URL(String(value));
     if(!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsupported source URL');
-    return `<a class="source-link" href="${escapeHTML(url.href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)} →</a>`;
+    const name=title ? label+' · '+title : label
+    return `<a class="source-link" href="${escapeHTML(url.href)}" aria-label="${escapeHTML(name)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)} →</a>`;
   }catch{
     return '<span class="source-unavailable">原文链接暂不可用</span>';
   }
@@ -84,7 +85,10 @@ function toReader(){
 let restoreTimer
 function openBook(target){
  if(turning)clearTimeout(restoreTimer)
- bookmarkOnly=false;track=target==='全部'?'':target;hideSearch();render(true)
+ const next=target==='全部'?'':target
+ const reset=next||track||bookmarkOnly||page!==1||expanded.size||$('query').value
+ bookmarkOnly=false;track=next;hideSearch()
+ if(reset)render(true)
  const dest=track?reader:archive
  turning=true
  const cover=$('front')
@@ -101,7 +105,7 @@ all('.return').forEach(b=>b.onclick=()=>{
  clearTimeout(restoreTimer);turning=false;cancel();$('front').classList.remove('turning');resume()
  jump($('front'));$('enter').focus({preventScroll:true})
 })
-$('index').onclick=()=>jump(archive)
+$('index').onclick=()=>{archive.focus({preventScroll:true});jump(archive)}
 all('[data-track]').forEach(b=>b.onclick=()=>{
  track=b.dataset.track;bookmarkOnly=false;hideSearch();render(true)
 })
@@ -140,13 +144,13 @@ function updateSaved(){
 function sig(e){
  const v=e.signal
  const context=['','留作记录','适用条件有限','提供新视角','同类任务可复用','可跨场景检验'][v]
- return '<span class="meter" title="'+context+'。SIG 衡量可迁移价值，不代表证据可信度。" aria-label="信号 '+v+' 分，满分五分，'+context+'"><span>'+[1,2,3,4,5].map(n=>'<i class="'+(n<=v?'on':'')+'"></i>').join('')+'</span>SIG·'+v+'/5</span>'
+ return '<span class="meter" role="img" title="'+context+'。SIG 衡量可迁移价值，不代表证据可信度。" aria-label="信号 '+v+' 分，满分五分，'+context+'"><span>'+[1,2,3,4,5].map(n=>'<i class="'+(n<=v?'on':'')+'"></i>').join('')+'</span>SIG·'+v+'/5</span>'
 }
 function sectionLabel(t){
  if(!t)return ''
  return '<section class="series"><h2>'+esc(t.q)+'</h2><p>'+esc(t.note)+' <button id="ask" aria-expanded="false" aria-controls="prompt">再想一步</button></p><p id="prompt" hidden>'+esc(t.ask)+'</p></section>'
 }
-function pagination(pages){
+function pagination(pages,position){
  if(pages<2)return ''
  const go=(value,label,aria)=>'<button class="no" data-page="'+value+'" aria-label="'+aria+'" '+(value<1||value>pages?' disabled':'')+(value===page?' aria-current="page"':'')+'>'+label+'</button>'
  let out=go(page-1,'←','上一页'),prev=0
@@ -155,26 +159,32 @@ function pagination(pages){
   if(i>prev+1)out+='<span>…</span>'
   out+=go(i,i,'第 '+i+' 页');prev=i
  }
- return '<nav class="pagination" aria-label="翻页">'+out+go(page+1,'→','下一页')+'</nav>'
+ return '<nav class="pagination" aria-label="'+position+'翻页">'+out+go(page+1,'→','下一页')+'</nav>'
+}
+function reviewContent(e,i){
+ return '<div class="body">'+e.body.map(p=>renderBodyParagraph(p,e.highlights||[])).join('')+'</div>'+
+   (e.limits?'<p class="limits">'+esc(e.limits)+'</p>':'')+
+   (e.related_sources?.length?'<div class="more">'+e.related_sources.map(s=>sourceLink(s.url,s.label)).join('')+'</div>':'')+
+   '<div class="tags">'+e.tags.map(esc).join('　·　')+'</div>'+
+   '<div class="row">'+sourceLink(e.url,'阅读原文',e.title)+'<button class="fold" data-do="close" aria-describedby="title-'+i+'">收起摘评 ↑</button></div>'
 }
 function card(e){
  let i=entries.indexOf(e),on=saved.has(e.id),opened=expanded.has(e.id)
  const quote=e.highlights?.[0]||''
+ const original=sourceLink(e.url,'阅读原文',e.title)
+ const description=' aria-describedby="title-'+i+'"'
  return '<article class="leaf '+(opened?'open':'')+'" data-i="'+i+'">'+
+   '<div class="overview"><div class="top"><div class="names"><h3 id="title-'+i+'">'+
    '<button class="card-toggle" aria-expanded="'+opened+'" aria-controls="review-'+i+'">'+
-   '<span class="top"><span class="names"><span class="title">'+(isNew(e)?'<span class="new">新增</span>':'')+esc(e.title)+'</span>'+
-   (e.title_en?'<span class="english">'+esc(e.title_en)+'</span>':'')+'</span>'+sig(e)+'</span>'+
+   '<span class="title">'+(isNew(e)?'<span class="new">新增</span>':'')+esc(e.title)+'</span></button></h3>'+
+   (e.title_en?'<span class="english" lang="en">'+esc(e.title_en)+'</span>':'')+'</div>'+sig(e)+'</div>'+
    '<span class="meta"><span>'+esc(e.org)+'</span><span>发表 '+esc(e.date)+'</span>'+(e.added?'<span>收录 '+esc(e.added)+'</span>':'')+'</span>'+
    '<span class="abstract">'+esc(e.abstract)+'</span>'+
    (quote?'<span class="quotation">「'+esc(quote)+'」</span>':'')+
-   '</button>'+
-   '<div class="row">'+sourceLink(e.url)+'<button class="saved" data-do="save" aria-label="'+(on?'移除书签':'添加书签')+'" aria-pressed="'+on+'">'+svg('mark')+'</button><button class="fold" data-do="toggle" aria-expanded="'+opened+'" aria-controls="review-'+i+'"><span>'+(opened?'收起':'展开摘评')+'</span>'+svg('down')+'</button></div>'+
+   '</div>'+
+   '<div class="row">'+original+'<button class="saved" data-do="save"'+description+' aria-label="'+(on?'移除书签':'添加书签')+'" aria-pressed="'+on+'">'+svg('mark')+'</button><button class="fold" data-do="toggle"'+description+' aria-expanded="'+opened+'" aria-controls="review-'+i+'"><span>'+(opened?'收起':'展开摘评')+'</span>'+svg('down')+'</button></div>'+
    '<section class="review" id="review-'+i+'" '+(opened?'':'hidden')+'>'+
-   '<div class="body">'+e.body.map(p=>renderBodyParagraph(p,e.highlights||[])).join('')+'</div>'+
-   (e.limits?'<p class="limits">'+esc(e.limits)+'</p>':'')+
-   (e.related_sources?.length?'<div class="more">'+e.related_sources.map(s=>sourceLink(s.url,s.label)).join('')+'</div>':'')+
-   '<div class="tags">'+e.tags.map(esc).join('　·　')+'</div>'+
-   '<div class="row">'+sourceLink(e.url)+'<button class="fold" data-do="close">收起摘评 ↑</button></div>'+
+   (opened?reviewContent(e,i):'')+
    '</section></article>'
 }
 function render(reset=false){
@@ -196,27 +206,38 @@ function render(reset=false){
  }
  const group=words.length?'检索结果':bookmarkOnly?'我的订阅':t?t.desc:'全部收录'
  $('count').textContent=group+' · '+results.length+' 篇'
- $('topPages').innerHTML=$('pages').innerHTML=pagination(pages)
+ $('topPages').innerHTML=pagination(pages,'书目上方')
+ $('pages').innerHTML=pagination(pages,'书目下方')
  $('entries').innerHTML=subset.map(card).join('')||
  '<div class="empty">'+(bookmarkOnly&&!saved.size?'还没有订阅。点击篇目旁的书签即可保存。':'没有找到匹配的篇目。')+'<br><button id="clearAll">查看全部篇目</button></div>'
- if($('clearAll'))$('clearAll').onclick=()=>document.querySelector('#threads button').click()
+ if($('clearAll'))$('clearAll').onclick=()=>{
+  const first=$('threads').querySelector('button')
+  first.click();first.focus()
+ }
  updateSaved()
 }
 function toggleArticle(node,e,closing){
  let show=!node.classList.contains('open')
+ const review=node.querySelector('.review')
+ if(show&&!review.hasChildNodes())review.innerHTML=reviewContent(e,node.dataset.i)
  if(show)expanded.add(e.id);else expanded.delete(e.id)
  node.classList.toggle('open',show)
- node.querySelector('.review').hidden=!show
+ review.hidden=!show
  $all('[aria-controls]',node).forEach(b=>b.setAttribute('aria-expanded',show))
  node.querySelector('.fold span').textContent=show?'收起':'展开摘评'
  if(closing){node.querySelector('.card-toggle').focus({preventScroll:true});jump(node,25)}
  else if(show&&node.getBoundingClientRect().top>innerHeight*.29)jump(node,28)
 }
 archive.addEventListener('click',ev=>{
- const b=ev.target.closest('button')
+ let b=ev.target.closest('button')
+ if(!b && window.getSelection()?.isCollapsed){
+  b=ev.target.closest('.overview')?.querySelector('.card-toggle')
+ }
  if(!b)return
  if(b.dataset.page){
-  page=Number(b.dataset.page);expanded.clear();render();toReader();return
+  page=Number(b.dataset.page);expanded.clear();render()
+  $('topPages').querySelector('[aria-current]')?.focus({preventScroll:true})
+  toReader();return
  }
  const node=b.closest('article')
  if(!node)return

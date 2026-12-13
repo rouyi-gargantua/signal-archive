@@ -1,26 +1,39 @@
-let seed=60337
+// Keep the positions of the flying characters independent of the paper texture.
+let seed=404371912
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+// Encode off the animation path, then apply all four tiles in a single style change.
+function tile(canvas){
+ return new Promise(resolve=>canvas.toBlob(blob=>{
+  if(!blob)return resolve(null)
+  const reader=new FileReader()
+  reader.onload=()=>resolve('url('+reader.result+')')
+  reader.onerror=()=>resolve(null)
+  reader.readAsDataURL(blob)
+ }))
+}
 function texture(){
- const cv=document.createElement('canvas'),ctx=cv.getContext('2d')
- const brush=(key)=>document.documentElement.style.setProperty(key,'url('+cv.toDataURL()+')')
- cv.width=cv.height=660
- const data=ctx.createImageData(660,660)
+ let paperSeed=60337
+ const rand=()=> (paperSeed=paperSeed*16807%2147483647)/2147483647
+ const cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true})
+ const size=192
+ cv.width=cv.height=size
+ const data=ctx.createImageData(size,size)
  for(let i=0;i<data.data.length;i+=4){
   let v=Math.floor(rand()*80+72)
   data.data[i]=v+12;data.data[i+1]=v;data.data[i+2]=v-22;data.data[i+3]=rand()**2*44
  }
  ctx.putImageData(data,0,0)
- for(let i=0;i<3100;i++){
-   let x=rand()*660,y=rand()*660,l=rand()**3*10+.25,a=rand()*Math.PI
+ for(let i=0;i<260;i++){
+   let x=rand()*size,y=rand()*size,l=rand()**3*10+.25,a=rand()*Math.PI
    ctx.strokeStyle='#654421';ctx.lineWidth=.15+rand()*.5;ctx.globalAlpha=rand()*.32
    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+Math.cos(a)*l*.6+rand(),y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);ctx.stroke()
  }
- for(let i=0;i<490;i++){
-   ctx.fillStyle='#512f0c';ctx.globalAlpha=.1+rand()*.42;ctx.beginPath();ctx.ellipse(rand()*660,rand()*660,.2+rand()**4*1.25,.13+rand()*.46,rand()*Math.PI,0,Math.PI*2);ctx.fill()
+ for(let i=0;i<41;i++){
+   ctx.fillStyle='#512f0c';ctx.globalAlpha=.1+rand()*.42;ctx.beginPath();ctx.ellipse(rand()*size,rand()*size,.2+rand()**4*1.25,.13+rand()*.46,rand()*Math.PI,0,Math.PI*2);ctx.fill()
  }
- brush('--fibre')
- cv.width=740;cv.height=612
- for(let size of [9,16,27,73,141,260,552]){
+ const fibre=tile(cv)
+ cv.width=192;cv.height=158
+ for(let size of [9,16,27,56,93,141,192]){
    let patch=document.createElement('canvas')
    patch.width=size;patch.height=Math.ceil(size*.82)
    let g=patch.getContext('2d'),d=g.createImageData(patch.width,patch.height)
@@ -30,11 +43,9 @@ function texture(){
    g.putImageData(d,0,0)
    ctx.drawImage(patch,0,0,cv.width,cv.height)
  }
- brush('--mist')
+ return [fibre,tile(cv)]
 }
-texture()
 const base=$('under').getContext('2d'),c=$('over').getContext('2d')
-base.scale(2,2);c.scale(2,2)
 const scene=document.querySelector('.scene'),tree=$('tree'),red='#a6380b',black='#463a28',points=all('.point')
 let live=!media.matches,visible=true,clock=live?0:6,last=0,frame=0,active=-1,hover=-1,focusStart=0,timer=null
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-clamp(x))**3
@@ -113,6 +124,14 @@ function preparePaper(){
 }
 function measureWords(){
  const area=scene.getBoundingClientRect(),scale=780/area.width
+ const density=Math.min(2,Math.max(1,devicePixelRatio/scale))
+ for(const ctx of [base,c]){
+  const w=Math.round(780*density),h=Math.round(460*density)
+  if(ctx.canvas.width!==w||ctx.canvas.height!==h){
+   ctx.canvas.width=w;ctx.canvas.height=h
+  }
+  ctx.setTransform(w/780,0,0,h/460,0,0)
+ }
  routes.forEach(route=>{
   route.targets=route.ends.map(span=>{
    const b=span.getBoundingClientRect()
@@ -189,16 +208,12 @@ function drawInk(dt){
   })
  })
 }
-preparePaper()
-measureWords()
-new ResizeObserver(measureWords).observe(scene)
-document.fonts.ready.then(measureWords)
 function draw(){
+ if(!routes[0]?.targets)return
  const dt=clock-focusStart
  base.clearRect(0,0,780,460);c.clearRect(0,0,780,460)
  const pulse=active>=0?clamp(dt/.72):0
  let grow=!live?1:ease((clock-.56)/2.65)
- tree.style.clipPath='inset('+(73-grow*41)+'% 22% 26% 38%)'
  let speed=clock*.95
  for(let {amp,phase} of waves){
    base.beginPath()
@@ -254,7 +269,6 @@ function draw(){
   line(c,x,y,x+(x===306?12:-12),y,red,.9,1.2)
   line(c,x,y,x,y+(y===169?12:-12),red,.9,1.2)
  }
- drawInk(dt)
  if(live&&clock<3.3){
   for(let k=0;k<45;k++){
    let u=clamp((clock-.05-k*.019)/1.45)
@@ -262,6 +276,8 @@ function draw(){
    c.font='12px "Songti SC"';c.fillStyle=k%3?black:red;c.globalAlpha=.7*Math.sin(u*Math.PI);c.fillText(letters[k*7],x,y)
   }
  }
+ drawInk(dt)
+ tree.style.clipPath='inset('+(73-grow*41)+'% 22% 26% 38%)'
 }
 function tick(now){
  frame=0
@@ -301,31 +317,45 @@ $('front').addEventListener('click',e=>{
  if(e.target.closest('.controls,.point'))return
  cancel();openBook('全部')
 })
-draw();state()
+preparePaper()
+new ResizeObserver(()=>{
+ measureWords()
+ draw()
+}).observe(scene)
+state()
 
 // Independent opacity variation inside the printed areas keeps letter edges sharp.
 function letterpress(){
  const sample=document.createElement('canvas')
- sample.width=sample.height=384
- const g=sample.getContext('2d')
+ const size=160
+ sample.width=sample.height=size
+ const g=sample.getContext('2d',{willReadFrequently:true})
  let q=4917
  const next=()=>(q=q*16807%2147483647)/2147483647
- const paper=g.createImageData(384,384)
- for(let y=0;y<384;y++)for(let x=0;x<384;x++){
+ const paper=g.createImageData(size,size)
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const pull=.036*Math.sin(x*.12+y*.03)+.042*Math.sin(y*.21-x*.063)
    let a=.91+pull-.23*next()**4
    if(next()<.017)a*=.42
-   paper.data[4*(y*384+x)+3]=255*a
+   paper.data[4*(y*size+x)+3]=255*a
  }
  g.putImageData(paper,0,0)
- for(let i=0;i<370;i++){
-   g.clearRect(next()*384,next()*384,.1+next()*.44,.12+next()*.37)
+ for(let i=0;i<64;i++){
+   g.clearRect(next()*size,next()*size,.1+next()*.44,.12+next()*.37)
  }
- const set=(name)=>document.documentElement.style.setProperty(name,'url('+sample.toDataURL()+')')
- set('--imprint')
+ const imprint=tile(sample)
  g.globalCompositeOperation='destination-over'
  g.fillStyle='rgba(0,0,0,.60)'
  g.fillRect(0,0,384,384)
- set('--textured-type')
+ return [imprint,tile(sample)]
 }
-letterpress()
+// Wait for the first paint. The illustration and controls work without the grain.
+requestAnimationFrame(()=>setTimeout(async()=>{
+ const paper=texture()
+ await new Promise(resolve=>requestAnimationFrame(resolve))
+ const tiles=await Promise.all([...paper,...letterpress()])
+ const keys=['--fibre','--mist','--imprint','--textured-type']
+ tiles.forEach((url,i)=>{
+  if(url)document.documentElement.style.setProperty(keys[i],url)
+ })
+},0))
