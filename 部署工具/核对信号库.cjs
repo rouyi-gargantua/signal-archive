@@ -13,7 +13,7 @@ const latest = JSON.parse(data.split('window.LATEST_BATCH = ')[1].trim().replace
 const topics = JSON.parse(read('assets/topics.js').split('const topics=')[1].trim().replace(/;$/,''))
 const ids = new Set(), quotes = new Set(), linked = new Set(), tags = new Set()
 const counts = [0, 0, 0, 0, 0]
-let markings = 0
+let markings = 0, plain = 0, parallel = 0, procedures = 0
 for (const e of articles) {
   assert.match(e.id, /^[a-z0-9][a-z0-9-]{0,95}$/)
   assert(!ids.has(e.id), e.id + ' ID 重复')
@@ -25,12 +25,27 @@ for (const e of articles) {
   for (const {url} of [e, ...(e.related_sources || [])]) {
     assert(['http:', 'https:'].includes(new URL(url).protocol), e.id + ' 链接无效')
   }
-  assert(e.body.length && e.body.every(p=>/^[^\n]{1,20}\n\S/.test(p)), e.id + ' 缺少段落标题')
+  assert.deepEqual(e.body.map(p=>p.split('\n')[0]), ['背景','做法','结果','影响'], e.id + ' 摘评标题或顺序不符')
+  const lines = []
+  for (const section of e.body) {
+    const [head,...items] = section.split('\n')
+    assert(items.length && items.every(s=>s.trim()), e.id + ' ' + head + ' 缺少内容')
+    if (items.length===1) {
+      assert(!/^(?:[-•]|\d+\.)\s/.test(items[0]), e.id + ' 单个要点直接成段')
+      plain++
+    } else if (items.every((s,i)=>s.startsWith((i+1)+'. '))) {
+      procedures++
+    } else {
+      assert(items.every(s=>s.startsWith('- ')), e.id + ' 请区分并列要点和先后步骤')
+      parallel++
+    }
+    for (const item of items) lines.push(item.replace(/^(?:[-•]|\d+\.)\s+/, ''))
+  }
   assert(e.highlights.length >= 2, e.id + ' 请标明判断和依据')
   const quote = e.highlights[0]
   assert(!quotes.has(quote) && !/[「」\n]/.test(quote), e.id + ' 短句重复或含多余符号')
   quotes.add(quote)
-  const text = e.body.map(p=>p.slice(p.indexOf('\n')+1)).join('\n')
+  const text = lines.join('\n')
   let end = 0
   for (const mark of [...e.highlights].sort((a,b)=>text.indexOf(a)-text.indexOf(b))) {
     assert(mark.trim() && !mark.includes('\n') && text.split(mark).length === 2, e.id + ' 划线需在正文中出现一次')
@@ -50,5 +65,6 @@ for (const t of topics) {
   }
 }
 console.log('核对通过', articles.length, '篇，', quotes.size, '条短句，', markings, '处划线')
+console.log('摘评', plain, '段正文，', parallel, '组并列要点，', procedures, '组有序步骤')
 console.log('最新批次', latest.id, '共', latest.ids.length, '篇，', topics.length, '条主题覆盖', linked.size, '篇')
 console.log('SIG 分布', counts.map((count, i)=>(i+1)+' 分 '+count+' 篇').join('，'))
