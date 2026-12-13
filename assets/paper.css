@@ -106,6 +106,11 @@ header,.top,.indexline{justify-content:space-between}
 .body-subhead:before{content:"";padding-left:9px;border-left:2px solid var(--rust)}
 .body-subhead:first-child{margin-top:.25em}
 .body p{line-height:2.05;letter-spacing:.04em;white-space:pre-line;margin:0 0 1.3em}
+.body ul,.body ol{margin:.65em 0 1.4em;padding-inline-start:1.42em}
+.body li{padding-inline-start:.18em;line-height:1.94;letter-spacing:.026em;text-wrap:pretty}
+.body li+li{margin-top:.5em}
+.body li::marker{color:var(--rust);font-size:.91em;font-variant-numeric:tabular-nums}
+.body ul li::marker{font-size:.76em}
 .body strong{font-weight:700;color:var(--ink);background:linear-gradient(transparent 68%,rgba(221,80,31,.15) 68%)}
 .limits,.tags{font-size:14px;color:var(--quiet);line-height:1.87;margin:20px 0}
 .limits{padding-left:14px;border-left:2px solid var(--line)}
@@ -188,7 +193,7 @@ h1,.preface h2,.series h2,.title,.kicker,.point,.body-subhead,.new,.quotation{
  -webkit-mask-image:var(--imprint);mask-image:var(--imprint);
  -webkit-mask-size:288px 288px;mask-size:288px 288px;
 }
-.inscription p,.summary,.standard p,.meta,.abstract,.body p,.tags,.limits,.series p,.english,#count,footer{
+.inscription p,.summary,.standard p,.meta,.abstract,.body p,.body ul,.body ol,.tags,.limits,.series p,.english,#count,footer{
  -webkit-mask-image:var(--textured-type);mask-image:var(--textured-type);
  letter-spacing:.031em;
 }

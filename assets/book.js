@@ -42,15 +42,20 @@ function isNew(e){
 
 
 function renderBodyParagraph(p, highlights){
-  const idx = p.indexOf('\n');
-  if (idx > 0 && idx <= 20) {
-    const head = p.slice(0, idx).trim();
-    const rest = p.slice(idx + 1).trim();
-    if (head && rest) {
-      return `<h4 class="body-subhead">${escapeHTML(head)}</h4><p>${highlightedText(rest, highlights)}</p>`;
-    }
+  const [heading, ...lines] = p.split('\n')
+  const items = lines.map(s=>s.trim()).filter(Boolean)
+  if(!heading || heading.length>20 || !items.length) return '<p>'+highlightedText(p, highlights)+'</p>'
+  const head = '<h4 class="body-subhead">'+escapeHTML(heading.trim())+'</h4>'
+  if(items.length===1) {
+    const text=items[0].replace(/^(?:[-•]|1\.)\s+/, '')
+    return head+'<p>'+highlightedText(text,highlights)+'</p>'
   }
-  return `<p>${highlightedText(p, highlights)}</p>`;
+  const list = items.every((s,i)=>s.startsWith((i+1)+'. ')) ? 'ol' : 'ul'
+  const body = items.map(s=>{
+    const text = s.replace(list==='ol'?/^\d+\.\s+/:/^[-•]\s+/, '')
+    return '<li>'+highlightedText(text,highlights)+'</li>'
+  }).join('')
+  return head+'<'+list+'>'+body+'</'+list+'>'
 }
 
 const $all=(css,root=document)=>[...root.querySelectorAll(css)]
