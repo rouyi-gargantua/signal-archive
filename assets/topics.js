@@ -55,6 +55,7 @@ const topics=[
       "stop-anthropomorphizing-traces",
       "chive-counterfactual-explanations",
       "introspection-adapters",
+      "consciousness-evidence-theory-weights",
       "agent-evals-measurement-errors",
       "agent-evaluation-rubrics-expert-disagreement",
       "beyond-prompts-selection-reliability",
