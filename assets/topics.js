@@ -19,7 +19,8 @@ const topics=[
       "emergence-world-5-civilizations",
       "virtual-agent-economies",
       "multi-agent-research",
-      "dont-build-multiagents"
+      "dont-build-multiagents",
+      "hutchins-organizing-work-by-adaptation"
     ]
   },
   {
