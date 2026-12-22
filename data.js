@@ -2530,13 +2530,45 @@ window.ENTRIES = [
   "limits": "这是一次现场个案，原文依据行为记录推断当事人的思考过程。",
   "url": "https://strategy.sjsu.edu/www.stable/pdf/Hutchins,%20E.%20(1991).%20Organization%20Science%202(1)%2014-39.pdf"
 },
+{
+  "id": "march-exploration-exploitation-organizational-learning",
+  "cat": "理论",
+  "title": "为什么大家越快学会组织的规则，组织反而可能学得越少？",
+  "title_en": "Exploration and Exploitation in Organizational Learning",
+  "org": "James G. March",
+  "date": "1991-02",
+  "added": "2026-12-22",
+  "signal": 5,
+  "tags": [
+    "组织学习",
+    "探索与利用",
+    "集体判断"
+  ],
+  "abstract": "在马奇的模拟中，迟些采纳共同规则的人，为组织保留了纠错的线索，而更快采纳规则的人却能更早享受纠错的好处。",
+  "body": [
+    "背景\n一位新人发现，自己对某个问题的判断和团队手册对不上。如果新人马上改口，团队就省去了一次分歧。可要是手册写错了，团队还有机会知道吗？",
+    "做法\n马奇让模拟组织里的 50 名成员分别判断 30 个有确定答案的问题。每一轮，成员有一定概率采纳组织的共同判断。组织也会向答对题数比自己多的成员学习，参考他们在每道题上的多数意见。马奇固定成员和答案，改变双方学习的速度，每种条件重复模拟 80 次。",
+    "结果\n在成员采纳共同判断的平均速度相同的情况下，有人快、有人慢的组织，最终比人人同速的组织答对了更多题。慢一些的人保留了不同答案，让组织有时间修正错误。第 20 轮时，快一些的人已经从更新后的共同答案中获益更多。",
+    "影响\n当所有人都照着同一套规则判断时，组织也就失去了从内部发现规则错误的机会。如果团队只看谁最快掌握了手册，就可能低估那些促使手册改版的人。模拟中的学习速度只指采纳共同判断的快慢，不能据此断定现实中学得慢的人判断更准。"
+  ],
+  "highlights": [
+    "当所有人都照着同一套规则判断时，组织也就失去了从内部发现规则错误的机会。"
+  ],
+  "url": "https://hiveresearchlab.org/wp-content/uploads/2013/12/march_1991_exploration_and_exploitation_in_organizational_learning.pdf",
+  "related_sources": [
+    {
+      "label": "期刊原文页",
+      "url": "https://pubsonline.informs.org/doi/10.1287/orsc.2.1.71"
+    }
+  ]
+},
 /* INSERT-MARKER：新增条目追加在此行之前 */
 ];
 
 // 最近一次新增批次：仅非空新增批次替换；零新增及编辑批次保留。
 window.LATEST_BATCH = {
-  "id": "2026-12-18-定时收录-090413",
+  "id": "2026-12-22-定时收录-085709",
   "ids": [
-    "hutchins-organizing-work-by-adaptation"
+    "march-exploration-exploitation-organizational-learning"
   ]
 };

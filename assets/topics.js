@@ -20,7 +20,8 @@ const topics=[
       "virtual-agent-economies",
       "multi-agent-research",
       "dont-build-multiagents",
-      "hutchins-organizing-work-by-adaptation"
+      "hutchins-organizing-work-by-adaptation",
+      "march-exploration-exploitation-organizational-learning"
     ]
   },
   {
@@ -132,7 +133,8 @@ const topics=[
       "ai-infra-experience",
       "fara-7b-computer-use",
       "era-of-experience",
-      "bitter-lesson"
+      "bitter-lesson",
+      "march-exploration-exploitation-organizational-learning"
     ]
   }
 ]
