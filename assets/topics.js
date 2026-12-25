@@ -72,6 +72,7 @@ const topics=[
     "note": "智能体可以接手一整段工作，使用者却可能更频繁地介入。分析任务里，最后签字的人甚至很难察觉，哪些选择早就被排除在外。分工的变化有时先发生在选择方案的那一步。",
     "ask": "把关的位置放在交付前，还是放在列出选项时，更能改变结果？",
     "ids": [
+      "goal-clarity-automation-gap",
       "research-sprint-team-visible-evaluation",
       "society-of-ai-scientists",
       "expert-judgment-agent-random-priors",
